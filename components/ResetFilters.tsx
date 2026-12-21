@@ -18,7 +18,7 @@ const ResetFilters = ({ }: ResetFiltersProps) => {
         
     };
     return (
-        <button onClick={handleReset} className="w-full h-[50px] bg-black text-white rounded-[50px] mt-10">Clear Filters</button>
+        <button data-testid="reset-filters" onClick={handleReset} className="w-full h-[50px] bg-black text-white rounded-[50px] mt-10">Clear Filters</button>
 
     );
 };

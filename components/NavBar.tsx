@@ -207,7 +207,7 @@ const NavBar = () => {
         </ul>
         <div className="icons flex items-center gap-4">
           <div className="cursor-pointer" onClick={handleCartClick}>
-            <ShoppingCartOutlinedIcon fontSize="small" />({totalCartItems})
+            <ShoppingCartOutlinedIcon fontSize="small" />(<span data-testid="cart-count">{totalCartItems}</span>)
           </div>
           <Dialog
             visible={dialogVisible}

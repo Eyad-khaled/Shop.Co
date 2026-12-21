@@ -86,6 +86,7 @@ const FilterBar = ({ subcategories }: Props) => {
                         control={
                             <Checkbox
                                 size="small"
+                                inputProps={{ "data-testid": `sub-${sub}` } as React.InputHTMLAttributes<HTMLInputElement>}
                                 checked={activeSubs.includes(sub)}
                                 onChange={() => handleChange(sub)}
                             />

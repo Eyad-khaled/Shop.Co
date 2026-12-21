@@ -42,7 +42,7 @@ const CartItems = () => {
                     <div className="cart border flex flex-col gap-10 rounded-md px-6 py-5">
 
                         {cart.map((e) => (
-                            <div key={e.product.id} className="flex items-center w-full relative">
+                            <div key={e.product.id} data-testid="cart-item" data-product-id={e.product.id} className="flex items-center w-full relative">
                                 <div className="h-px bg-black/20 self-stretch absolute bottom-[-20px] w-full " />
                                 <div className="flex w-full gap-4 flex-col lg:flex-row mx-auto">
 
@@ -53,7 +53,7 @@ const CartItems = () => {
                                     <div className="text flex flex-col gap-4 flex-grow">
                                         <div className="flex justify-between items-center">
                                             <h1 className="font-bold max-w-[80%]">{e.product.title}</h1>
-                                            <div className="cursor-pointer" onClick={() => dispatch(removeFromCart(e.product.id))}>
+                                            <div data-testid="cart-remove" className="cursor-pointer" onClick={() => dispatch(removeFromCart(e.product.id))}>
                                                 <DeleteIcon color="error" />
                                             </div>
                                         </div>
@@ -68,11 +68,11 @@ const CartItems = () => {
                                             <h1 className="current-price text-[16px] font-[600] opacity-40 line-through">${(e.product.price * e.quantity).toFixed(2)}</h1>
                                             </div>
                                             <div className="quantity flex justify-between items-center basis-1/3 px-4 bg-[#F0EEED] rounded-[50px] py-2">
-                                                <div className="cursor-pointer" onClick={() => e.quantity > 1 ? dispatch(decreaseOne({ product: e.product, quantity: 1 })) : console.log('cant reduce again')}>
+                                                <div data-testid="cart-dec" className="cursor-pointer" onClick={() => e.quantity > 1 ? dispatch(decreaseOne({ product: e.product, quantity: 1 })) : console.log('cant reduce again')}>
                                                     <RemoveIcon />
                                                 </div>
-                                                <div className="number font-semibold">{e.quantity}</div>
-                                                <div className="cursor-pointer" onClick={() => dispatch(addToCart({ product: e.product, quantity: 1 }))}>
+                                                <div data-testid="cart-qty" className="number font-semibold">{e.quantity}</div>
+                                                <div data-testid="cart-inc" className="cursor-pointer" onClick={() => dispatch(addToCart({ product: e.product, quantity: 1 }))}>
 
                                                     <AddIcon />
                                                 </div>
@@ -112,7 +112,7 @@ const CartItems = () => {
                     <div className="total">
                         <div className="flex justify-between items-center">
                             <p className="">Total : </p>
-                            <p className="text-lg font-bold">${total.toFixed(2)}</p>
+                            <p data-testid="cart-total" className="text-lg font-bold">${total.toFixed(2)}</p>
                         </div>
                     </div>
                     <div className="Checkout">

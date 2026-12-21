@@ -11,7 +11,7 @@ interface ProductCardProps {
 const ProductCard = ({ product }: ProductCardProps) => {
     return (
             <div className="">
-                <Link className="cursor-pointer" href={`/product/${product.id}`} >
+                <Link data-testid="product-card" className="cursor-pointer" href={`/product/${product.id}`} >
                     <div className="image  rounded-md overflow-hidden w-fit bg-[#f0f0f0]"  >
                         <Image className=" rounded-md hover:scale-[1.1] transition-all duration-500 ease-in-out" src={product.images[0]} alt={product.title} height={200} width={200}></Image>
                     </div>

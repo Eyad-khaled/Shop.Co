@@ -117,7 +117,7 @@ const FilterMobile = ({ subcategories }: Props) => {
   return (
     <div className="left-0">
       {/* Trigger button */}
-      <div className="cursor-pointer" onClick={() => setIsVisible(!isVisible)}>
+      <div data-testid="filter-open" className="cursor-pointer" onClick={() => setIsVisible(!isVisible)}>
         <TuneIcon />
       </div>
 
@@ -154,6 +154,7 @@ const FilterMobile = ({ subcategories }: Props) => {
                   control={
                     <Checkbox
                       size="small"
+                      inputProps={{ "data-testid": `sub-${sub}` } as React.InputHTMLAttributes<HTMLInputElement>}
                       checked={activeSubs.includes(sub)}
                       onChange={() => handleChange(sub)}
                     />

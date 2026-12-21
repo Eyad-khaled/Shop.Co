@@ -169,7 +169,7 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
           </div>
         </div>
         <div className="details flex flex-col justify-between basis-[60%]">
-          <h1 className="text-[30px] font-[800] ">{product.title}</h1>
+          <h1 data-testid="product-title" className="text-[30px] font-[800] ">{product.title}</h1>
 
           <div className="rating py-4">
             <StarRating rating={product.rating} />
@@ -201,21 +201,24 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
             <div className="quantity flex justify-between items-center basis-1/3 px-4 bg-[#F0EEED] rounded-[50px] py-4">
               <div
                 className="cursor-pointer"
+                data-testid="qty-dec"
                 onClick={() =>
                   quantity > 1 ? setquantity(quantity - 1) : null
                 }
               >
                 <RemoveIcon />
               </div>
-              <div className="number font-semibold">{quantity}</div>
+              <div data-testid="qty-value" className="number font-semibold">{quantity}</div>
               <div
                 className="cursor-pointer"
+                data-testid="qty-inc"
                 onClick={() => setquantity(quantity + 1)}
               >
                 <AddIcon />
               </div>
             </div>
             <div
+              data-testid="add-to-cart"
               onClick={handleAddToCart}
               className="add-to-cart cursor-pointer flex-grow text-center bg-black text-white rounded-[50px] py-4"
             >
