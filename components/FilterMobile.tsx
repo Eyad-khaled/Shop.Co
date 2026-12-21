@@ -1,12 +1,11 @@
 "use client";
-import TuneIcon from "@mui/icons-material/Tune";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
 import Slider from "@mui/material/Slider";
-import Checkbox from "@mui/material/Checkbox";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import FormGroup from "@mui/material/FormGroup";
 import ResetFilters from "./ResetFilters";
+import { subLabel } from "@/lib/presentation";
+import { priceSliderSx, subButtonClass } from "./filterStyles";
 
 interface Props {
   subcategories: string[];
@@ -115,66 +114,80 @@ const FilterMobile = ({ subcategories }: Props) => {
   };
 
   return (
-    <div className="left-0">
-      {/* Trigger button */}
-      <div data-testid="filter-open" className="cursor-pointer" onClick={() => setIsVisible(!isVisible)}>
-        <TuneIcon />
-      </div>
+    <div>
+      {/* Trigger */}
+      <button
+        type="button"
+        data-testid="filter-open"
+        aria-expanded={isVisible}
+        aria-controls="mobile-filter-sheet"
+        onClick={() => setIsVisible(!isVisible)}
+        className="flex min-h-[44px] items-center gap-2 border border-ink px-4 text-[13px] font-medium"
+      >
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2">
+          <path d="M1 3.5h12M1 10.5h12" />
+          <circle cx="4.5" cy="3.5" r="1.6" fill="#F3F0EA" />
+          <circle cx="9.5" cy="10.5" r="1.6" fill="#F3F0EA" />
+        </svg>
+        Filter
+        {activeSubs.length > 0 && (
+          <span className="font-mono text-[11px] tabular-nums text-oxblood">({activeSubs.length})</span>
+        )}
+      </button>
 
       {/* Only mount the panel when visible — prevents click interception */}
-      {isVisible && (
-        <div className="fixed h-screen inset-0 z-[9999]">
+      {/* Portalled to <body>: inside ScrollSmoother's transformed content, "fixed" would be relative to the page, not the screen. */}
+      {isVisible && createPortal(
+        <div id="mobile-filter-sheet" className="fixed inset-0 z-[9999]" role="dialog" aria-modal="true" aria-label="Filter products">
           {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-            onClick={() => setIsVisible(false)}
-          />
+          <div className="absolute inset-0 animate-[opacity_0.3s_ease] bg-ink/40" onClick={() => setIsVisible(false)} />
 
           {/* Filter panel — single ref, conditionally rendered */}
           <div
             ref={FilterRef}
-            className="absolute bottom-0 left-0 w-full bg-white rounded-t-3xl p-6 animate-[slide-in-bottom_0.4s_ease]"
+            className="absolute bottom-0 left-0 flex max-h-[88dvh] w-full animate-[slide-in-bottom_0.45s_cubic-bezier(0.16,1,0.3,1)] flex-col gap-8 overflow-y-auto bg-linen px-5 pb-8 pt-5"
           >
-            <div className="flex justify-between items-center w-full">
-              <h1 className="font-bold text-lg">Filter</h1>
+            <div className="flex items-center justify-between border-b border-hairline pb-4">
+              <h2 className="font-serif text-[32px] leading-none">Filter</h2>
               <button
+                type="button"
                 onClick={() => setIsVisible(false)}
-                className="text-sm text-gray-500 underline"
+                className="min-h-[44px] font-mono text-[12px] uppercase tracking-[0.12em] underline underline-offset-4"
               >
                 Close
               </button>
             </div>
 
-            <div className="h-px w-full bg-black/10 self-stretch my-6" />
+            <section aria-labelledby="m-filter-sub" className="flex flex-col">
+              <h3 id="m-filter-sub" className="eyebrow pb-3">Category</h3>
+              <ul className="border-t border-hairline">
+                {subcategories.map((sub) => {
+                  const active = activeSubs.includes(sub);
+                  return (
+                    <li key={sub}>
+                      <button
+                        type="button"
+                        data-testid={`sub-${sub}`}
+                        aria-pressed={active}
+                        onClick={() => handleChange(sub)}
+                        className={subButtonClass(active)}
+                      >
+                        <span>{subLabel(sub)}</span>
+                        <span aria-hidden="true" className={`h-2 w-2 rounded-full ${active ? "bg-oxblood" : "ring-1 ring-hairline"}`} />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
 
-            <FormGroup>
-              {subcategories.map((sub) => (
-                <FormControlLabel
-                  key={sub}
-                  control={
-                    <Checkbox
-                      size="small"
-                      inputProps={{ "data-testid": `sub-${sub}` } as React.InputHTMLAttributes<HTMLInputElement>}
-                      checked={activeSubs.includes(sub)}
-                      onChange={() => handleChange(sub)}
-                    />
-                  }
-                  label={sub}
-                />
-              ))}
-            </FormGroup>
-
-            <div className="h-px w-full bg-black/10 self-stretch my-6" />
-
-            <div className="price">
-              <h1 className="font-bold text-lg">Price</h1>
-              <div className="py-2">
-                <h1 className="text-lg font-semibold">
-                  ${value[0]} — ${value[1]}
-                </h1>
-              </div>
+            <section aria-labelledby="m-filter-price" className="flex flex-col gap-2">
+              <h3 id="m-filter-price" className="eyebrow">Price</h3>
+              <p className="font-mono text-[15px] tabular-nums">
+                ${value[0] ?? 0} — ${value[1] ?? 0}
+              </p>
               <Slider
-                className="my-2"
+                getAriaLabel={(i) => (i === 0 ? "Minimum price" : "Maximum price")}
                 min={0}
                 max={5000}
                 value={value}
@@ -182,13 +195,14 @@ const FilterMobile = ({ subcategories }: Props) => {
                 onChangeCommitted={handlePriceCommitted as any}
                 valueLabelFormat={(val) => `$${val}`}
                 valueLabelDisplay="auto"
+                sx={priceSliderSx}
               />
-            </div>
+            </section>
 
-            <div className="h-px w-full bg-black/10 self-stretch my-2" />
             <ResetFilters />
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

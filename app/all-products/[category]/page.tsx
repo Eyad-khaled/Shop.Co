@@ -3,9 +3,11 @@ import { Product } from "@/app/interfaces/product";
 import FilterBar from "@/components/filterBar";
 import FilterMobile from "@/components/FilterMobile";
 import PaginationBar from "@/components/Paginationbar";
-import ProductCard from "@/components/productCard";
+import ProductGrid from "@/components/ProductGrid";
 import ResetFilters from "@/components/ResetFilters";
 import SortBar from "@/components/sortBar";
+import { SplitReveal } from "@/lib/motion/SplitReveal";
+import { ISSUES } from "@/lib/presentation";
  
 type Category = "clothes" | "electronics" | "accessories" | "furniture"; // all valid keys
 const Clothes = async ({
@@ -60,7 +62,12 @@ const Clothes = async ({
   // Type assertion to let TS know this is a valid key
   if (!["clothes", "electronics", "accessories", "furniture"].includes(category)) {
     // handle invalid category (404 page, empty array, etc.)
-    return <div>Category not found</div>;
+    return (
+      <div className="mx-auto flex max-w-[1440px] flex-col items-start gap-4 px-5 py-24 sm:px-8 lg:px-10">
+        <p className="eyebrow">404</p>
+        <h1 className="font-serif text-[56px] leading-none">Category not found</h1>
+      </div>
+    );
   }
 
   const selectedProducts: Product[] = products[category as Category];
@@ -124,46 +131,66 @@ const Clothes = async ({
     start + ITEMS_PER_PAGE
   );
 
+  const issue = ISSUES[category];
+  const showingFrom = filteredProducts.length === 0 ? 0 : start + 1;
+  const showingTo = start + paginatedProducts.length;
+
   return (
-    <div className="pt-10 w-full px-10 mx-auto">
-      <div className="flex justify-center w-full gap-10">
-        <div className="filteration-bar basis-[20%] border rounded-lg px-6 py-10 h-screen shadow-lg lg:block hidden">
-          <FilterBar subcategories={selectedSubCategories} />
+    <div className="mx-auto w-full max-w-[1440px] px-5 pb-24 sm:px-8 lg:px-10">
+      <header className="flex flex-wrap items-end justify-between gap-6 border-b border-hairline pb-8 pt-10 lg:pb-12 lg:pt-16">
+        <div className="flex min-w-0 flex-col gap-4">
+          <p className="eyebrow">
+            Issue {issue.no} / {category} — {filteredProducts.length} {filteredProducts.length === 1 ? "piece" : "pieces"}
+          </p>
+          <SplitReveal
+            as="h1"
+            trigger="mount"
+            className="font-serif text-[64px] capitalize leading-[0.86] tracking-[-0.03em] sm:text-[96px] lg:text-[clamp(110px,11vw,168px)]"
+          >
+            {category}
+          </SplitReveal>
         </div>
-        <div className="products">
-          <div className="flex justify-between items-center">
-            <div className="block lg:hidden">
+        <p className="max-w-[320px] font-serif text-[20px] italic leading-snug text-ink/80 lg:text-[22px]">{issue.line}</p>
+      </header>
 
-              <FilterMobile subcategories={selectedSubCategories} />
-            </div>
-            
+      <div className="flex items-center justify-between gap-4 border-b border-hairline py-3">
+        <div className="block lg:hidden">
+          <FilterMobile subcategories={selectedSubCategories} />
+        </div>
+        <p className="eyebrow hidden tabular-nums lg:block">
+          Showing {showingFrom}–{showingTo} of {filteredProducts.length}
+        </p>
+        <SortBar />
+      </div>
 
-            <SortBar />
-            {/* <div className="block lg:hidden">
-              <TuneIcon />
-            </div> */}
+      <div className="flex gap-12 pt-8 lg:pt-10">
+        <aside className="hidden w-[240px] shrink-0 lg:block" aria-label="Filters">
+          <div>
+            <FilterBar subcategories={selectedSubCategories} />
           </div>
-          <h1 className="uppercase font-[800] text-[20px] mt-10">{category}</h1>
-          <div className="grid lg:grid-cols-3 grid-cols-2 gap-4 mt-4 ">
-            {paginatedProducts.map((p) => (
-              <div key={p.id} className="product">
+        </aside>
 
-              <ProductCard  product={p} />
-              </div>
-            ))}
-          </div>
+        <section className="products min-w-0 flex-1" aria-label="Products">
+          {paginatedProducts.length > 0 && (
+            <ProductGrid products={paginatedProducts} revealKey={`${category}|${sub ?? ""}|${price ?? ""}|${sort ?? ""}|${currentPage}`} />
+          )}
 
           {filteredProducts.length === 0 && (
-            <div className="">
-              No Products Match The Filters Please Change Filters Or Clear Them
-              <ResetFilters />
+            <div className="flex flex-col items-start gap-6 border-t border-hairline py-16 lg:py-24">
+              <p className="eyebrow">0 pieces</p>
+              <h2 className="font-serif text-[44px] leading-none lg:text-[64px]">
+                Nothing in <em>this edit.</em>
+              </h2>
+              <p className="max-w-[420px] text-[15px] leading-relaxed text-ink/70">
+                No products match these filters. Widen the price range or clear the filters to see everything.
+              </p>
+              <ResetFilters variant="inline" />
             </div>
           )}
           {filteredProducts.length > ITEMS_PER_PAGE && (
             <PaginationBar totalPages={totalPages} />
           )}
-
-        </div>
+        </section>
       </div>
     </div>
   );

@@ -1,13 +1,11 @@
 "use client";
 
-import Checkbox from "@mui/material/Checkbox";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import FormGroup from "@mui/material/FormGroup";
 import Slider from "@mui/material/Slider";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import TuneIcon from '@mui/icons-material/Tune';
 import ResetFilters from "./ResetFilters";
+import { subLabel } from "@/lib/presentation";
+import { priceSliderSx, subButtonClass } from "./filterStyles";
 interface Props {
     subcategories: string[];
 }
@@ -73,49 +71,52 @@ const FilterBar = ({ subcategories }: Props) => {
     };
 
     return (
-        <div>
-            <div className="flex justify-between items-center w-full">
-                <h1 className="font-bold text-lg"> Filter</h1>
-                <TuneIcon />
-            </div>
-            <div className="h-px w-full bg-black/10 self-stretch my-2" />
-            <FormGroup>
-                {subcategories.map((sub) => (
-                    <FormControlLabel
-                        key={sub}
-                        control={
-                            <Checkbox
-                                size="small"
-                                inputProps={{ "data-testid": `sub-${sub}` } as React.InputHTMLAttributes<HTMLInputElement>}
-                                checked={activeSubs.includes(sub)}
-                                onChange={() => handleChange(sub)}
-                            />
-                        }
-                        label={sub}
-                    />
-                ))}
-            </FormGroup>
-            <div className="h-px w-full bg-black/10 self-stretch my-2" />
-            <div className="price">
-                <h1 className="font-bold text-lg "> Price</h1>
-                <div className=" py-2">
-                    <h1 className="text-lg font-semibold">${value[0]} , ${value[1]} </h1>
-                </div>
+        <div className="flex flex-col gap-10">
+            <section aria-labelledby="filter-sub-heading" className="flex flex-col">
+                <h2 id="filter-sub-heading" className="eyebrow pb-3">Category</h2>
+                <ul className="border-t border-hairline">
+                    {subcategories.map((sub) => {
+                        const active = activeSubs.includes(sub);
+                        return (
+                            <li key={sub}>
+                                <button
+                                    type="button"
+                                    data-testid={`sub-${sub}`}
+                                    aria-pressed={active}
+                                    onClick={() => handleChange(sub)}
+                                    className={subButtonClass(active)}
+                                >
+                                    <span className="link-underline" data-active={active}>{subLabel(sub)}</span>
+                                    <span
+                                        aria-hidden="true"
+                                        className={`h-2 w-2 rounded-full transition-colors duration-300 ${active ? "bg-oxblood" : "bg-transparent ring-1 ring-hairline"}`}
+                                    />
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </section>
+
+            <section aria-labelledby="filter-price-heading" className="flex flex-col gap-2">
+                <h2 id="filter-price-heading" className="eyebrow">Price</h2>
+                <p className="font-mono text-[15px] tabular-nums text-ink">
+                    ${value[0] ?? 0} — ${value[1] ?? 0}
+                </p>
                 <Slider
-                    className="my-2"
+                    getAriaLabel={(i) => (i === 0 ? "Minimum price" : "Maximum price")}
                     min={0}
                     max={5000}
                     value={value}
                     onChange={(_, v) => setValue(v as number[])}
                     //@ts-ignore
                     onChangeCommitted={handlePriceCommitted}
-                    // valueLabelFormat={(val) => `$${val}`}
                     valueLabelDisplay="off"
+                    sx={priceSliderSx}
                 />
-            </div>
-            <div className="h-px w-full bg-black/10 self-stretch my-2" />
+            </section>
+
             <ResetFilters />
-            {/* <button onClick={handleReset} className="w-full h-[50px] bg-black text-white rounded-[50px] mt-10">Clear Filters</button> */}
         </div>
     );
 };

@@ -10,11 +10,24 @@ export default {
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/**/*.{js,ts,jsx,tsx,mdx}",
+    "./lib/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
+        mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
+      },
       colors: {
         lightRed: 'rgb(255 51 51 / 20 %)',
+        // "The Edit" palette
+        linen: "#F3F0EA",
+        stone: { DEFAULT: "#E4DED4", deep: "#DCD5C9" },
+        ink: { DEFAULT: "#151413", soft: "#2B2926" },
+        taupe: "#6B655C",
+        hairline: "#D6CFC3",
+        oxblood: "#6E2A22",
       background: "hsl(var(--background))",
       foreground: "hsl(var(--foreground))",
       card: {
@@ -55,6 +68,10 @@ export default {
         "4": "hsl(var(--chart-4))",
         "5": "hsl(var(--chart-5))",
       },
+    },
+    transitionTimingFunction: {
+      enter: "cubic-bezier(0.16, 1, 0.3, 1)",
+      move: "cubic-bezier(0.76, 0, 0.24, 1)",
     },
     borderRadius: {
       lg: "var(--radius)",

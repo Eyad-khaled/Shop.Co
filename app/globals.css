@@ -4,14 +4,14 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
+    --background: 40 29% 94%;
+    --foreground: 30 4% 8%;
     --card: 0 0% 100%;
     --card-foreground: 0 0% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
+    --primary: 30 4% 8%;
+    --primary-foreground: 40 29% 94%;
     --secondary: 0 0% 96.1%;
     --secondary-foreground: 0 0% 9%;
     --muted: 0 0% 96.1%;
@@ -20,8 +20,8 @@
     --accent-foreground: 0 0% 9%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
+    --border: 38 19% 80%;
+    --input: 38 19% 80%;
     --ring: 0 0% 3.9%;
     --radius: 0.5rem;
   }
@@ -64,8 +64,34 @@
   animation: none;
   mix-blend-mode: normal;
 }
-*{
-  scroll-behavior: smooth;
+/* ScrollSmoother drives scrolling; a CSS smooth-scroll on top of it makes jumps fight it. */
+
+@layer components {
+  /* Mono caption: plate numbers, brands, labels */
+  .eyebrow {
+    @apply font-mono text-[11px] uppercase tracking-[0.14em] text-taupe;
+  }
+  /* Product image ground: a fixed 4:5 frame so the grid never shifts while images load */
+  .plate-frame {
+    @apply relative aspect-[4/5] overflow-hidden bg-stone;
+  }
+  .link-underline {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .link-underline:hover,
+  .link-underline[data-active="true"] {
+    background-size: 100% 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 @keyframes slide-in-left {
   0% {

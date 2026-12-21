@@ -99,7 +99,8 @@ test.describe("product listing", () => {
   test("a card opens its product page", async ({ page }) => {
     await page.goto("/all-products/accessories");
     const first = (await expectedIds("accessories")).ids[0];
-    await page.getByTestId("product-card").first().click();
+    // Click inside the visible top of the plate: the feature plate can be taller than the viewport.
+    await page.getByTestId("product-card").first().click({ position: { x: 40, y: 40 } });
     await expect(page).toHaveURL(new RegExp(`/product/${first}$`));
     await expect(page.getByTestId("product-title")).toBeVisible();
   });
