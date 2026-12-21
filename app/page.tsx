@@ -1,39 +1,65 @@
-import Landing from "@/components/Landing";
-// import { Product } from "./interfaces/product";
-// import CardsShow from "@/components/cardsShow";
-import BrowseCategory from "@/components/browseCategory";
-// import Footer from "@/components/footer";
 import { getProducts } from "./functions/getProducts";
-import Cards, { product } from "@/components/Cards";
+import { Product } from "./interfaces/product";
+import { HomeHero } from "@/components/home/HomeHero";
+import { Manifesto } from "@/components/home/Manifesto";
+import { Chapters, type Chapter } from "@/components/home/Chapters";
+import { Selection } from "@/components/home/Selection";
+import { BrandMarquee } from "@/components/home/BrandMarquee";
+import { CATEGORY_PHOTOS } from "@/lib/presentation";
+import { JsonLd } from "@/components/JsonLd";
+import { pageMeta, SITE } from "@/lib/site";
+
+export const metadata = pageMeta({ title: SITE.title, description: SITE.description, path: "/" });
 
 
+const byRating = (a: Product, b: Product) => b.rating - a.rating;
 
 const Home = async () => {
-  const dummy = await getProducts()
-  const { clothes, electronics , furniture , accessories} = dummy
-  const cardsProducts : product[] = [{title: 'top sold clothes ' , href : "clothes" , products: clothes}, {title: 'hottest electronics ' , href : "electronics", products: electronics , } , {title: 'Best Furniture ' , href : "furniture" , products: furniture} ,  {title: 'Most Loved accessories ' , href : "accessories" , products: accessories}]
+  const groups = await getProducts();
+  const order = ["clothes", "electronics", "furniture", "accessories"] as const;
+
+  const chapters: Chapter[] = order.map((name) => ({ name, count: groups[name].length, ...CATEGORY_PHOTOS[name] }));
+  // Two best-rated pieces from each chapter.
+  const selection = order.flatMap((name) => [...groups[name]].sort(byRating).slice(0, 2));
+
+  const all = order.flatMap((name) => groups[name]);
+  const brandCounts = all.reduce<Record<string, number>>((acc, p) => {
+    if (p.brand) acc[p.brand] = (acc[p.brand] ?? 0) + 1;
+    return acc;
+  }, {});
+  const brands = Object.entries(brandCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 12)
+    .map(([brand]) => brand);
+
+  const stats = [
+    { value: all.length, label: "Pieces in store" },
+    { value: order.length, label: "Chapters" },
+    { value: Object.keys(brandCounts).length, label: "Brands" },
+    { value: new Set(all.map((p) => p.category)).size, label: "Subcategories" },
+  ];
+
   return (
-    <div className=" ">
-      <Landing />
-      <Cards products= {cardsProducts}/>
-      <div className="spacer h-[0] lg:h-[30vh] w-full bg-white"></div>
-      {/* <div className="flex flex-col justify-center items-center bg-white">
-        <CardsShow products={clothes} title="top sold clothes" href = "clothes"/>
-        <div className="h-px w-full bg-black/20 self-stretch mt-20" />
-        <CardsShow products={electronics} title="hottest electronics" href = "electronics" /> */}
-        {/* <div className="h-px w-full bg-black/20 self-stretch mt-20" />
-        <CardsShow products={furniture} title="Furniture" />
-        <div className="h-px w-full bg-black/20 self-stretch mt-20" />
-        <CardsShow products={accessories} title="accessories" /> */}
-      {/* </div> */}
-      <div>
-        <BrowseCategory />
-      </div>
-        <div className="spacer h-screen w-full bg-white"></div>
-        <div className="spacer h-screen w-full bg-white"></div>
-        <div className="spacer h-screen w-full bg-white"></div>
-        <div className="spacer h-[30vh] w-full bg-white"></div>
-      
+    <div>
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "OnlineStore",
+            name: SITE.name,
+            slogan: SITE.tagline,
+            url: SITE.url,
+            logo: `${SITE.url}/icon.png`,
+            description: SITE.description,
+          },
+          { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: SITE.url },
+        ]}
+      />
+      <HomeHero pieces={all.length} />
+      <Manifesto stats={stats} />
+      <Chapters chapters={chapters} />
+      <Selection products={selection} />
+      <BrandMarquee brands={brands} />
     </div>
   );
 };

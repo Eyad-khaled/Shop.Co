@@ -1,6 +1,6 @@
 import type { SxProps, Theme } from "@mui/material/styles";
 
-/** MUI range slider restyled for The Edit: hairline rail, ink track, small ink thumbs. */
+/** MUI range slider restyled for the storefront: hairline rail, ink track, small ink thumbs. */
 export const priceSliderSx: SxProps<Theme> = {
   color: "#151413",
   height: "1px",

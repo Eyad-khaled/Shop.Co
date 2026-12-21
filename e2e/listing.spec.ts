@@ -93,7 +93,7 @@ test.describe("product listing", () => {
 
   test("unknown category shows the not-found message", async ({ page }) => {
     await page.goto("/all-products/shoes-and-hats");
-    await expect(page.getByText(/category not found/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: /category not found/i })).toBeVisible();
   });
 
   test("a card opens its product page", async ({ page }) => {

@@ -11,6 +11,8 @@ export default function ScrollSmootherProvider({
   const wrapper = useRef(null);
 
   useGSAP(() => {
+    // Tells the <head> failsafe (lib/motion/intro.ts) that the animation code is running.
+    document.documentElement.dataset.motionReady = "";
     const smoother = ScrollSmoother.create({
       wrapper: wrapper.current,
       content: "#smooth-content",

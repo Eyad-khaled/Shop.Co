@@ -27,7 +27,12 @@ export const SplitReveal = ({ as: Tag = "p", children, type = "lines", trigger =
   useGSAP(
     () => {
       const el = ref.current;
-      if (!el || prefersReducedMotion()) return;
+      if (!el) return;
+      // globals.css hides the text until it is split (the lines only exist from then on).
+      if (prefersReducedMotion()) {
+        gsap.set(el, { visibility: "visible" });
+        return;
+      }
       const split = SplitText.create(el, {
         type: type === "words" ? "lines,words" : "lines",
         mask: "lines",
@@ -50,7 +55,7 @@ export const SplitReveal = ({ as: Tag = "p", children, type = "lines", trigger =
   );
 
   return (
-    <Tag ref={ref} className={className} id={id}>
+    <Tag ref={ref} data-split-reveal className={className} id={id}>
       {children}
     </Tag>
   );

@@ -38,4 +38,13 @@ export interface Product {
     description:string;
     reviews: review[];
     brand:string
+    // Returned by the API but not used before the redesign; optional so nothing else changes.
+    stock?: number;
+    availabilityStatus?: string;
+    sku?: string;
+    tags?: string[];
+    dimensions?: { width: number; height: number; depth: number };
+    shippingInformation?: string;
+    returnPolicy?: string;
+    warrantyInformation?: string;
 }

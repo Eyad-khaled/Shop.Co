@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getProducts } from "@/app/functions/getProducts";
 import { Product } from "@/app/interfaces/product";
 import FilterBar from "@/components/filterBar";
@@ -7,7 +8,23 @@ import ProductGrid from "@/components/ProductGrid";
 import ResetFilters from "@/components/ResetFilters";
 import SortBar from "@/components/sortBar";
 import { SplitReveal } from "@/lib/motion/SplitReveal";
-import { ISSUES } from "@/lib/presentation";
+import { CATEGORY_PHOTOS, ISSUES } from "@/lib/presentation";
+import { CATEGORY_SEO, pageMeta, SITE } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
+
+export async function generateMetadata({ params }: { params: Promise<{ category: string }> }): Promise<Metadata> {
+  const { category } = await params;
+  const seo = CATEGORY_SEO[category];
+  if (!seo) return { title: "Category not found", robots: { index: false, follow: true } };
+  const photo = CATEGORY_PHOTOS[category];
+  // Filtered, sorted and paged views all point their canonical at the plain category page.
+  return pageMeta({
+    title: seo.title,
+    description: seo.description,
+    path: `/all-products/${category}`,
+    image: photo && { url: photo.img, alt: photo.alt },
+  });
+}
  
 type Category = "clothes" | "electronics" | "accessories" | "furniture"; // all valid keys
 const Clothes = async ({
@@ -137,6 +154,16 @@ const Clothes = async ({
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-5 pb-24 sm:px-8 lg:px-10">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Shop", item: `${SITE.url}/all-products` },
+            { "@type": "ListItem", position: 2, name: category[0].toUpperCase() + category.slice(1), item: `${SITE.url}/all-products/${category}` },
+          ],
+        }}
+      />
       <header className="flex flex-wrap items-end justify-between gap-6 border-b border-hairline pb-8 pt-10 lg:pb-12 lg:pt-16">
         <div className="flex min-w-0 flex-col gap-4">
           <p className="eyebrow">
@@ -179,7 +206,7 @@ const Clothes = async ({
             <div className="flex flex-col items-start gap-6 border-t border-hairline py-16 lg:py-24">
               <p className="eyebrow">0 pieces</p>
               <h2 className="font-serif text-[44px] leading-none lg:text-[64px]">
-                Nothing in <em>this edit.</em>
+                Nothing matches <em>these filters.</em>
               </h2>
               <p className="max-w-[420px] text-[15px] leading-relaxed text-ink/70">
                 No products match these filters. Widen the price range or clear the filters to see everything.

@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { gsap, useGSAP } from "@/lib/motion/gsap";
+import { DUR, EASE } from "@/lib/motion/tokens";
 interface icon {
     href: string;
     icon: string;
@@ -22,6 +24,26 @@ interface ul {
 const Footer = () => {
     const [icons, setIcons] = useState<icon[]>([])
     const [uls, setUls] = useState<ul[]>([])
+    const root = useRef<HTMLElement>(null)
+
+    // The columns rise in once as the footer comes into view.
+    // Waits for the link columns: starting earlier and restarting when they arrive would hide
+    // a column that had already appeared.
+    useGSAP(() => {
+        if (!uls.length) return
+        const mm = gsap.matchMedia()
+        mm.add("(prefers-reduced-motion: no-preference)", () => {
+            // Same starting pose as globals.css gives [data-footer-col] before this runs.
+            gsap.fromTo("[data-footer-col]", { y: 24, autoAlpha: 0 }, {
+                y: 0,
+                autoAlpha: 1,
+                duration: DUR.md,
+                ease: EASE.enter,
+                stagger: 0.08,
+                scrollTrigger: { trigger: root.current, start: "top 85%", once: true },
+            })
+        })
+    }, { scope: root, dependencies: [uls.length], revertOnUpdate: true })
     useEffect(() => {
 
         setIcons([{
@@ -154,41 +176,56 @@ const Footer = () => {
         ])
     }, [])
     return (
-        <div className="bg-[#f0f0f0] flex justify-evenly items-center gap-10 flex-wrap flex-col lg:flex-row mt-[150px] pb-10 rounded-lg">
-            <div className="flex flex-col justify-around items-start basis-[30%] p-4">
-                <h1 className="text-[35px] font-[900] uppercase">SHOP.CO</h1>
-                <p className="opacity-70 max-w-[480px]">We have clothes that suits your style and which you’re proud to wear. From women to men.</p>
-                <ul className="flex justify-center items-center gap-2 mt-8" >
-                    {icons.map((e) => (
-                        <li key={e.id}>
-                            <Link href={e.href}>
-                                <Image src={e.icon} width={25} height={25} alt={e.name} />
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-6">
-
-                {uls.map((ul) => (
-                    <div key={ul.id} className="w-[150px]">
-
-                        <h1 className="text-[16px] font-semibold uppercase pb-4 ">{ul.header}</h1>
-                        <ul>
-                            {ul.lis.map((item) => (
-                                <li key={item.id} className="pt-2">
-                                    <Link href={item.href}>
-                                        <p className="opacity-70">
-                                            {item.title}
-                                        </p>
+        <footer ref={root} className="flex max-h-screen flex-col bg-ink text-linen">
+            <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-16 overflow-y-auto px-5 pt-16 sm:px-8 lg:gap-24 lg:px-10 lg:pt-24">
+                <div className="grid grid-cols-1 gap-14 lg:grid-cols-12">
+                    <div data-footer-col className="flex flex-col gap-8 lg:col-span-4">
+                        <p className="max-w-[16ch] font-serif text-[40px] leading-[1] lg:text-[52px]">
+                            Dressed, furnished <em>and charged.</em>
+                        </p>
+                        <p className="max-w-[340px] text-[14px] leading-relaxed text-linen/60">
+                            We have clothes that suits your style and which you’re proud to wear. From women to men.
+                        </p>
+                        <ul className="flex gap-5">
+                            {icons.map((e) => (
+                                <li key={e.id}>
+                                    <Link
+                                        href={e.href}
+                                        aria-label={e.name}
+                                        className="group grid h-11 w-11 place-items-center border border-linen/20 transition-colors duration-500 ease-move hover:border-linen hover:bg-linen"
+                                    >
+                                        <Image src={e.icon} width={16} height={16} alt="" className="opacity-80 invert transition group-hover:invert-0" />
                                     </Link>
                                 </li>
                             ))}
                         </ul>
                     </div>
-                ))}
+
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 lg:col-span-8">
+                        {uls.map((ul) => (
+                            <div key={ul.id} data-footer-col>
+                                <h2 className="pb-4 font-mono text-[11px] uppercase tracking-[0.14em] text-linen/50">{ul.header.trim()}</h2>
+                                <ul className="flex flex-col">
+                                    {ul.lis.map((item) => (
+                                        <li key={item.id}>
+                                            <Link href={item.href} className="inline-flex min-h-[36px] items-center text-[14px] capitalize text-linen/80 transition-colors hover:text-linen">
+                                                {item.title}
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-linen/15 py-6 font-mono text-[11px] uppercase tracking-[0.12em] text-linen/50">
+                    <span>© Shop.co</span>
+                    <span>Clothes · Electronics · Furniture · Accessories</span>
+                </div>
             </div>
-        </div>
+        </footer>
     );
 };
 

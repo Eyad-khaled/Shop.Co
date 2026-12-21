@@ -3,6 +3,8 @@ import { Product } from "@/app/interfaces/product";
 import { TransitionLink } from "@/lib/motion/PageTransition";
 import { brandOrCategory, discountBadge, formatPrice, plateNumber, salePrice } from "@/lib/presentation";
 import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { ScrollTrigger } from "@/lib/motion/gsap";
 
 interface ProductCardProps {
   product: Product;
@@ -16,9 +18,28 @@ const ProductCard = ({ product, feature = false, priority = false }: ProductCard
   const altImage = product.images?.[1];
   const discount = discountBadge(product);
   const sizes = feature ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw";
+  // The hover photo starts loading once the card is near the screen, and the hover wipe only
+  // switches on after it has loaded and decoded, so the first hover never shows a blank frame.
+  const card = useRef<HTMLElement>(null);
+  const [nearView, setNearView] = useState(false);
+  const [altReady, setAltReady] = useState(false);
+
+  useEffect(() => {
+    const el = card.current;
+    if (!altImage || !el) return;
+    // ScrollTrigger rather than IntersectionObserver: it measures through ScrollSmoother's
+    // clipped wrapper, so the margin ahead of the viewport actually applies.
+    const trigger = ScrollTrigger.create({
+      trigger: el,
+      start: "top bottom+=400",
+      once: true,
+      onEnter: () => setNearView(true),
+    });
+    return () => trigger.kill();
+  }, [altImage]);
 
   return (
-    <article data-plate className="group h-full">
+    <article ref={card} data-plate className="group h-full">
       <TransitionLink
         data-testid="product-card"
         href={`/product/${product.id}`}
@@ -34,12 +55,23 @@ const ProductCard = ({ product, feature = false, priority = false }: ProductCard
             priority={priority}
             className="object-contain p-[10%] transition-transform duration-[900ms] ease-enter group-hover:scale-[1.04]"
           />
-          {altImage && (
+          {altImage && nearView && (
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-stone-deep transition-[clip-path] duration-700 ease-move [clip-path:inset(100%_0_0_0)] [@media(hover:hover)]:group-hover:[clip-path:inset(0_0_0_0)]"
+              data-alt-ready={altReady}
+              className="absolute inset-0 bg-stone-deep transition-[clip-path] duration-700 ease-move [clip-path:inset(100%_0_0_0)] data-[alt-ready=true]:[@media(hover:hover)]:group-hover:[clip-path:inset(0_0_0_0)]"
             >
-              <Image src={altImage} alt="" fill sizes={sizes} className="object-contain p-[10%]" />
+              <Image
+                src={altImage}
+                alt=""
+                fill
+                sizes={sizes}
+                loading="eager"
+                onLoad={(e) => {
+                  e.currentTarget.decode().catch(() => undefined).finally(() => setAltReady(true));
+                }}
+                className="object-contain p-[10%]"
+              />
             </div>
           )}
           <span className={`absolute left-3 top-3 font-mono tracking-[0.1em] ${feature ? "text-xs lg:left-5 lg:top-5" : "text-[11px]"}`}>

@@ -3,6 +3,7 @@ import { trackErrors } from "./helpers";
 
 const routes = [
   "/",
+  "/all-products",
   "/all-products/clothes",
   "/all-products/electronics",
   "/all-products/furniture",

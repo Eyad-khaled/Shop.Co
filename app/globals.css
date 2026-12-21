@@ -159,3 +159,80 @@
     opacity: 0;
   }
 }
+/* Nav entrance: each item rises into its masked row once on first paint. */
+@keyframes nav-rise {
+  from {
+    transform: translateY(-120%);
+  }
+}
+#nav [data-nav-item] {
+  animation: nav-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  #nav [data-nav-item] {
+    animation: none;
+  }
+}
+
+/* Home intro shutter: shown only when the <head> script marked a landing on the home page (lib/motion/intro.ts). */
+html[data-intro="play"] [data-shutter] {
+  display: block;
+}
+/* While the shutter is closed the navbar's entrance waits; HomeHero releases it as the words part. */
+html[data-intro="play"]:not([data-intro-nav]) #nav [data-nav-item] {
+  animation-play-state: paused;
+}
+
+/*
+ * First frames. html[data-motion] is set before the first paint when animations will run
+ * (lib/motion/intro.ts). Each rule puts an element in the pose its GSAP tween starts "from", so the
+ * server-rendered page already shows frame one and nothing flashes or snaps on hydration.
+ * Keep these in step with the "from" values in the components named beside them.
+ */
+/* IntroShutter / HomeHero */
+html[data-motion] [data-shutter-line] {
+  transform: scaleX(0);
+}
+html[data-motion] [data-shutter-copy] {
+  opacity: 0;
+  visibility: hidden;
+  letter-spacing: 0.6em;
+}
+html[data-motion] [data-hero-word-inner] {
+  transform: translateY(110%);
+}
+html[data-motion] [data-hero-photo] {
+  clip-path: inset(0% 50% 0% 50%);
+  opacity: 0;
+  visibility: hidden;
+}
+html[data-motion] [data-hero-fade] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+}
+/* SplitReveal, Manifesto: their lines and words only exist once split, so the text waits unseen. */
+html[data-motion] [data-split-reveal],
+html[data-motion] [data-manifesto] {
+  visibility: hidden;
+}
+/* ProductGrid, Selection, RelatedProducts (plates); ShopIndex (category frames) */
+html[data-motion] [data-reveal~="frames"] [data-plate-frame],
+html[data-motion] [data-index-frame] {
+  clip-path: inset(100% 0% 0% 0%);
+}
+html[data-motion] [data-reveal~="captions"] [data-plate-text] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px);
+}
+html[data-motion] [data-index-zoom] {
+  transform: scale(1.15);
+}
+/* Footer, CartItems */
+html[data-motion] [data-footer-col],
+html[data-motion] [data-cart-row] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(24px);
+}
